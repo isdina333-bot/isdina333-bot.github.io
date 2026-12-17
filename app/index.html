@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<script>window.FB_CFG={apiKey:"AIzaSyCx6WfAOnPuskrUJaZlAxVLuGRj6HeCOoU",authDomain:"finansy-fd9f3.firebaseapp.com",projectId:"finansy-fd9f3",storageBucket:"finansy-fd9f3.firebasestorage.app",messagingSenderId:"1040569130830",appId:"1:1040569130830:web:dec48403e06acec62ec81f"};</script>
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Мои финансы">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1240e0">
+<title>Мои финансы</title>
+<meta name="claude:search" content="Личный кошелёк для телефона: записываешь расходы, покупки и доходы, видишь остаток за месяц и расходы по категориям. Отдельная вкладка планов: что купить, ежемесячные и ежегодные платежи с отметкой об оплате. Отчёт за год по месяцам. Похоже на трекер бюджета или приложение учёта расходов.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#eef1fb);--mut:light-dark(#5b6477,#98a2bb);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#dbe2f5,#232b45);--co:#1240e0;--co2:light-dark(#1240e0,#7d9bff);--in:light-dark(#0f8a46,#3ddc84);--out:light-dark(#d12f4a,#ff6b81);--warn:light-dark(#b45309,#fbbf24)}
+ @supports not (color:light-dark(#000,#fff)){:root{--bg:#ffffff;--ink:#0b0f1a;--mut:#5b6477;--zone:#eef2ff;--line:#dbe2f5;--co2:#1240e0;--in:#0f8a46;--out:#d12f4a;--warn:#b45309}}
+.sheet .card{background:#fff!important;color:#0b0f1a!important;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+.sheet .card input,.sheet .card select,.sheet .card textarea{background:#f4f6fb!important;color:#0b0f1a!important;border-color:#cfd7ea!important}
+.sheet .card button:not([style*=background]){color:inherit}
+.trio button{all:unset;box-sizing:border-box;display:block;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;cursor:pointer;position:relative}
+.trio button:active{background:rgba(255,255,255,.28)}
+.trio button i{position:absolute;right:10px;top:8px;font-style:normal;font-size:20px;font-weight:700;opacity:.9}
+.stats button{all:unset;box-sizing:border-box;display:block;cursor:pointer}
+:root[data-theme=light]{color-scheme:light}
+header{background:linear-gradient(140deg,#1240e0 0%,#5b3fd6 55%,#c2378f 100%)!important;position:relative;overflow:hidden}
+header::after{content:"💸";position:absolute;right:-6px;top:38px;font-size:92px;opacity:.16;transform:rotate(-14deg);pointer-events:none}
+.ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:21px;flex:none}
+.pigs{display:grid;gap:10px}
+.pig{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;background:linear-gradient(135deg,#fff4f8,#ffe9f2);border:1.5px solid #f7c6dc;border-radius:18px;padding:12px;color:#3a1028}
+.jar{position:relative;width:64px;height:72px;border-radius:14px 14px 22px 22px;border:3px solid #e07aa6;background:#fff;overflow:hidden}
+.jar i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#ffd36a,#f0a81c);transition:height .6s}
+.jar b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px}
+.pig .pb{height:9px;border-radius:9px;background:#f6d3e3;overflow:hidden;margin:6px 0}.pig .pb i{display:block;height:100%;background:linear-gradient(90deg,#e0559a,#f0a81c);border-radius:9px}
+.pig .pa{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.pig .pa button{border:0;border-radius:10px;padding:7px 11px;font-weight:600;font-size:13.5px;background:#c2378f;color:#fff}
+.pig .pa button.g{background:#fff;color:#c2378f;border:1.5px solid #f0b6cf}
+.newpig{border:2px dashed #f0b6cf;background:#fff8fb;border-radius:16px;padding:12px;color:#c2378f;font-weight:600;width:100%}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--zone);border-radius:16px;padding:10px}
+.cal .w{font-size:11.5px;text-align:center;color:var(--mut);font-weight:600}
+.cal button{border:0;background:var(--bg);border-radius:10px;min-height:44px;padding:4px 0;display:grid;justify-items:center;gap:1px;font-size:14px;font-weight:600;color:var(--ink)}
+.cal button.td{outline:2px solid var(--co2)}.cal button.sel{background:var(--co);color:#fff}
+.cal button small{font-size:9.5px;line-height:1;font-weight:700}.cal .p{color:var(--in)}.cal .n{color:var(--out)}.cal button.sel small{color:#fff}
+.cal .e{background:none}
+.chips button .ce{margin-right:3px}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #7d9bff;outline-offset:2px}
+header{background:var(--co);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 18px}
+.wrap{max-width:720px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:22px;margin:0;font-weight:600}
+.mon{display:flex;align-items:center;gap:2px}
+.mon button{background:rgba(255,255,255,.14);border:0;color:#fff;width:44px;height:44px;border-radius:12px;font-size:20px}
+.mon span{min-width:128px;text-align:center;font-weight:600;font-family:"Space Grotesk"}
+.big{margin-top:14px}
+.big small{opacity:.8;font-size:14px}
+.big .num{font-size:40px;line-height:1.05;font-weight:700;margin-top:2px;overflow-wrap:anywhere}
+.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.trio div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px}
+.trio small{display:block;opacity:.8;font-size:13px}
+.trio b{font-family:"Space Grotesk";font-size:19px;overflow-wrap:anywhere}
+main{padding:16px}
+h2{font-size:18px;margin:22px 0 10px;font-weight:600}
+h2:first-child{margin-top:4px}
+.zone{background:var(--zone);border-radius:14px;padding:14px}
+.bar{margin:8px 0}
+.bar .l{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.bar .t{height:10px;background:var(--line);border-radius:6px;margin-top:4px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--co2);border-radius:6px}
+.day{font-size:13px;color:var(--mut);margin:16px 0 4px;font-weight:600}
+.oprow{cursor:pointer}
+.tday{background:var(--card,#fff);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px;color:var(--ink,#1c2433)}
+.svtot{position:relative;overflow:hidden}.svtot::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:svsh 3.2s ease-in-out infinite}
+@keyframes svsh{0%{left:-60%}60%,100%{left:130%}}
+.svgem{position:absolute;right:16px;top:14px;font-size:34px;animation:svfl 2.6s ease-in-out infinite}@keyframes svfl{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
+.svm{animation:svpop .5s ease-out}@keyframes svpop{from{opacity:.3;transform:scale(.96)}to{opacity:1;transform:none}}
+.svb i{transition:width .8s ease}
+.savl{margin-top:8px;font-size:13.5px;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 12px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.svtot::after,.svgem,.svm{animation:none}}
+.svrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0}.svrow span{opacity:.85}.svrow.s{font-size:13px;padding:2px 0 2px 8px}.svrow.t{border-top:1.5px solid var(--line);margin-top:6px;padding-top:8px;font-size:17px}.svrow.t b{font-size:20px}
+.svsum{background:linear-gradient(135deg,#fff7e6,#fff1d6);border:1.5px solid #f3d79a;border-radius:20px;padding:14px;margin:12px 0 20px;color:#3d2a05;display:grid;gap:2px}.svsh{font-weight:800;font-size:16px;margin-bottom:6px}
+.svt{position:fixed;left:14px;right:14px;bottom:calc(150px + env(safe-area-inset-bottom));background:#14213d;color:#fff;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.svinc{background:var(--card,#fff);border:1.5px solid #bfe8cf;border-radius:20px;padding:14px;margin:12px 0;display:grid;gap:6px;color:var(--ink,#1c2433)}
+.svadd{border:0;border-radius:12px;padding:11px;font-weight:700;font-size:15px;background:#22a05a;color:#fff}
+.svtot{background:linear-gradient(135deg,#1240e0,#7b2ff7);color:#fff;border-radius:20px;padding:16px 18px;margin-bottom:12px;display:grid;gap:4px;box-shadow:0 10px 26px rgba(18,64,224,.28)}
+.svtot small{opacity:.85;font-size:13px}.svtot .num{font-size:30px;font-weight:800}
+.svc{background:var(--card,#fff);border:1px solid var(--line);border-radius:20px;padding:14px;margin:12px 0;display:grid;gap:6px;color:var(--ink,#1c2433);cursor:pointer}
+.svh{display:flex;align-items:center;gap:10px}.sve{font-size:28px;width:46px;height:46px;border-radius:14px;background:#eef2ff;display:grid;place-items:center}
+.svn{flex:1;font-weight:800;font-size:17px;display:grid}.svn small{font-weight:500;font-size:12.5px;opacity:.7}.svpc{font-weight:800;color:#1240e0}
+.svm{font-size:26px;font-weight:800}.svm small{font-size:14px;font-weight:500;opacity:.7}.svx{font-size:13px;opacity:.75}
+.svb{height:10px;border-radius:10px;background:#e6ebfb;overflow:hidden}.svb i{display:block;height:100%;background:linear-gradient(90deg,#1240e0,#22b573);border-radius:10px}
+.svl{font-size:13px;opacity:.75}
+.svp{background:#f3f6ff;border-radius:14px;padding:10px;font-size:13px}.svp.ok{background:#dcf5e6;color:#1d5a2c;font-weight:700}
+.svr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.svr span{display:grid;text-align:center;font-size:12px;opacity:.9}.svr b{font-size:15px}
+.sva{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.sva button{border:0;border-radius:12px;padding:11px;font-weight:700;font-size:15px;background:#1240e0;color:#fff}
+.sva button.g{background:#fff;color:#1240e0;border:1.5px solid #c9d4fb}
+.svh2{display:flex;align-items:center;gap:6px;padding:9px 0;border-bottom:1px solid var(--line)}.svh2>span{flex:1;display:grid}.svh2 small{font-size:12.5px;opacity:.7}.svh2 button{border:0;background:none;font-size:17px;padding:4px 6px}
+.svh2 .pos{color:#1d7a3c}.svh2 .neg{color:#b3361e}
+#wh [aria-pressed=true]{background:var(--co);color:#fff}
+.tdx{float:right;border:0;background:var(--zone,#eef2ff);border-radius:9px;padding:3px 9px;font-size:13px;color:var(--co2)}
+.tdh{font-weight:800;font-size:15px;margin-bottom:8px}
+.tdr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tdr button{border:0;border-radius:14px;padding:10px;text-align:left;display:grid;gap:2px;font:inherit}
+.tdr small{font-size:12.5px;opacity:.85}.tdr b{font-size:20px}
+.tdi{background:#dcf5e6;color:#1d5a2c}.tdo{background:#fde4de;color:#8a2a17}
+.mrep{font-size:12.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;opacity:.8;margin:2px 2px 6px}
+.row .acts{display:flex;gap:4px;margin-left:2px;flex:none}
+.row .acts button{border:1px solid var(--line);background:var(--card,#fff);border-radius:10px;min-width:34px;height:34px;font-size:15px;padding:0 6px;color:inherit}
+.row .acts button.sure{background:#e4573d;border-color:#e4573d;color:#fff;font-size:12.5px;font-weight:800}
+#undo{position:fixed;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:60;background:#1c2433;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#undo button{border:0;background:#fff;color:#1c2433;border-radius:10px;padding:8px 12px;font-weight:800}
+.row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;min-height:56px}
+.row .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.row .m{flex:1}
+.row .m b{display:block;font-weight:500;overflow-wrap:anywhere}
+.row .m small{color:var(--mut);font-size:13px}
+.row .a{font-family:"Space Grotesk";font-weight:600;white-space:nowrap}
+.pos{color:var(--in)}.neg{color:var(--out)}
+.empty{color:var(--mut);text-align:center;padding:28px 10px}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.seg button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 14px;height:40px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.search{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);font-size:16px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.stats div{background:var(--zone);border-radius:12px;padding:12px}
+.stats small{display:block;color:var(--mut);font-size:13px}
+.stats b{font-family:"Space Grotesk";font-size:20px;overflow-wrap:anywhere}
+.plan{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.plan .row{border:0;padding:0;min-height:48px}
+.act{flex:none;height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--co);color:#fff;font-size:14px;font-weight:600}
+.act.ok{background:var(--zone);color:var(--in);line-height:1.1;height:auto;min-height:40px;padding:4px 12px}
+.act.sure{background:#e4573d}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--zone);color:var(--mut);margin-left:4px;white-space:nowrap}
+.tag.late{background:var(--out);color:#fff}.tag.soon{background:var(--warn);color:#fff}
+details summary{cursor:pointer;color:var(--mut);padding:12px 0;min-height:44px}
+.months{display:grid;gap:6px}
+.mrow{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;align-items:center;font-size:13px}
+.mrow .bb{display:grid;gap:3px}
+.mrow .bb i{display:block;height:9px;border-radius:5px;min-width:2px}
+.mrow .bb i.a{background:var(--in)}.mrow .bb i.b{background:var(--out)}
+.leg{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-bottom:8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{background:none;border:0;height:62px;font-size:14px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button svg{width:22px;height:22px}
+nav button[aria-current=page]{color:var(--co2)}
+.fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:0;background:var(--co);color:#fff;font-size:32px;line-height:1;box-shadow:0 8px 24px rgba(18,64,224,.4);z-index:6}
+.sheet{position:fixed;inset:0;background:rgba(5,8,20,.55);z-index:10;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.card{background:var(--bg);width:100%;max-width:720px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+.card h2{margin:0 0 12px}
+label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.in{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}
+.amt{font-family:"Space Grotesk";font-size:24px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 12px;height:38px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.btns button{flex:1 1 120px;height:50px;border-radius:12px;border:0;font-weight:600;font-size:16px}
+.b1{background:var(--co);color:#fff}.b2{background:var(--zone)}.b3{background:none;color:var(--out);border:1px solid var(--out)!important}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.st{font-size:13px;color:#fff;opacity:.85;margin-top:8px;min-height:1em}
+@media(prefers-reduced-motion:no-preference){.card{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.4}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1>Мои финансы</h1>
+    <div class="mon"><button id="prev" aria-label="Предыдущий месяц">‹</button><span id="mname">Месяц</span><button id="next" aria-label="Следующий месяц">›</button></div>
+  </div>
+  <div id="head"></div>
+  <div class="st" id="st"></div><button id="login" hidden style="margin-top:8px;height:40px;padding:0 14px;border-radius:10px;border:0;background:#fff;color:#1240e0;font-weight:600">Войти для синхронизации</button>
+</div></header>
+<main class="wrap" id="main"></main>
+<button class="fab" id="fab" aria-label="Добавить">+</button>
+<nav><div class="wrap">
+  <button data-t="money" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M16 12.5h2"/><path d="M2 10h20"/></svg>Деньги</button>
+  <button data-t="plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Планы</button>
+  <button data-t="rep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Отчёт</button>
+  <button data-t="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="15" rx="2.5"/><circle cx="12" cy="11.5" r="3.2"/><path d="M12 8.3v1.2M12 13.5v1.2M8.8 11.5h1.2M14 11.5h1.2M6 19v2M18 19v2"/></svg>Накопления</button>
+</div></nav>
+<div class="sheet" id="sheet"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MS=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const CURS=['сом','$','€','₽','₸'];
+const COUT=['Еда','Кафе','Транспорт','Дом','Связь и интернет','Красота','Здоровье','Одежда','Обучение','Бизнес','Подарки','Отдых','Счета','Кредиты','Копилка','Другое'];
+const CIN=['Работа','Туры','Салон','Команда','Подарок','Другое'];
+const PAL=['#1240e0','#e5484d','#12a150','#f59e0b','#8b5cf6','#0ea5e9','#ec4899','#14b8a6','#f97316','#6366f1','#84cc16','#a855f7','#06b6d4','#ef4444','#64748b'];
+const KINDS={buy:'Купить',month:'Ежемесячно',year:'Ежегодно',goal:'В планах'};
+const col=c=>PAL[Math.abs([...c].reduce((a,ch)=>a*31+ch.charCodeAt(0),7))%PAL.length];
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=(n,c)=>(Math.round(n*100)/100).toLocaleString('ru-RU')+' '+c;
+const multi=o=>{const k=Object.keys(o).filter(c=>o[c]);return k.length?k.map(c=>fmt(o[c],c)).join(' + '):'0 '+(ls.get('mf-cur','сом'))};
+const add=(o,c,n)=>{o[c]=(o[c]||0)+n;return o};
+
+let S={ops:{},plans:{}},ready=false,store=null,remote=null,acct=null;
+const now=new Date();
+let Y=now.getFullYear(),M=now.getMonth(),tab=ls.get('mf-tab','money'),pf='all',q='',rc=null;
+const ym=()=>Y+'-'+pad(M+1);
+
+/* ---------- данные ---------- */
+function useLocal(msg){
+  const d=ls.get('mf-data',{ops:{},plans:{}});S=d;ready=true;
+  const q=(c,k,op)=>{const p=ls.get('mf-pend',[]);p.push({c,k,op});ls.set('mf-pend',p)};
+  store={set(c,k,o){S[c][k]=o;ls.set('mf-data',S);remote?remote.set(c,k,o):q(c,k,'set')},del(c,k){delete S[c][k];ls.set('mf-data',S);remote?remote.del(c,k):q(c,k,'del')}};
+  status(msg);render();
+}
+function status(t){$('#st').textContent=t}
+function save(c,o){o.id=o.id||uid();hrec(c,o.id,S[c][o.id],o);S[c][o.id]=o;render();Promise.resolve(store.set(c,o.id,o)).catch(e=>status('Не сохранилось: '+e.message))}
+function remove(c,id){hrec(c,id,S[c][id],undefined);delete S[c][id];render();Promise.resolve(store.del(c,id)).catch(e=>status('Не удалилось: '+e.message))}
+
+/* ---------- шапка ---------- */
+function monthOps(){return Object.values(S.ops).filter(o=>!o.init&&o.date&&o.date.startsWith(ym()))}
+function head(){
+  $('#mname').textContent=MN[M]+' '+Y;
+  const ops=monthOps(),inc={},out={},bal={};
+  const sav={};ops.forEach(o=>{if(o.cat==='Копилка'){add(sav,o.cur,o.type==='in'?-o.sum:o.sum);add(bal,o.cur,o.type==='in'?o.sum:-o.sum)}else if(o.type==='in'){add(inc,o.cur,o.sum);add(bal,o.cur,o.sum)}else{add(out,o.cur,o.sum);add(bal,o.cur,-o.sum)}});
+  const bk=Object.keys(bal);
+  const balTxt=bk.length?bk.map(c=>(bal[c]<0?'−':'')+fmt(Math.abs(bal[c]),c)).join(' · '):'0 '+ls.get('mf-cur','сом');
+  const td=selDay&&selDay.startsWith(ym())?selDay:today(),isT=td===today(),tin={},tout={};Object.values(S.ops).filter(o=>o.date===td&&!o.init&&o.cat!=='Копилка').forEach(o=>{if(o.type==='in')add(tin,o.cur,o.sum);else add(tout,o.cur,o.sum)});
+  const [ty,tm,tdd]=td.split('-');
+  $('#head').innerHTML=`<div class="tday"><div class="tdh">${isT?'Сегодня, ':''}${+tdd} ${esc(MG[+tm-1])}${isT?'':' <button type="button" class="tdx" data-cal="">к сегодня ✕</button>'}</div><div class="tdr"><button type="button" class="tdi" data-add="in" data-date="${td}"><small>Заработала ${isT?'сегодня':+tdd+'-го'}</small><b>${Object.keys(tin).length?'+'+esc(multi(tin)):'0'}</b></button><button type="button" class="tdo" data-add="out" data-date="${td}"><small>Потратила ${isT?'сегодня':+tdd+'-го'}</small><b>${Object.keys(tout).length?'−'+esc(multi(tout)):'0'}</b></button></div></div>
+  <div class="mrep">Отчёт за ${esc(MN[M].toLowerCase())}</div>
+  <div class="big"><small>Остаток за ${esc(MN[M].toLowerCase())}</small><div class="num">${esc(balTxt)}</div></div>
+  <div class="trio"><button type="button" data-add="in" aria-label="Добавить доход"><i>＋</i><small>Заработала</small><b>${esc(multi(inc))}</b></button><button type="button" data-add="out" aria-label="Добавить расход"><i>＋</i><small>Потратила</small><b>${esc(multi(out))}</b></button></div>${Object.keys(sav).some(c=>sav[c])?`<div class="savl" data-t2="save">Отложила в копилки: <b>${esc(multi(sav))}</b> ›</div>`:''}`;
+}
+
+/* ---------- вкладка Деньги ---------- */
+function opRow(o){
+  const s=o.type==='in';
+  return `<div class="row oprow" role="button" tabindex="0" data-op="${esc(o.id)}"><span class="ic" style="background:${col(o.cat||'Другое')}22">${ico(o.cat,o.type)}</span>
+  <span class="m"><b>${esc(o.note||o.cat)}</b><small>${esc(o.cat)}${o.plan?' · из планов':''}</small></span>
+  <span class="a ${s?'pos':'neg'}">${s?'+':'−'}${esc(fmt(o.sum,o.cur))}</span><span class="acts"><button type="button" data-ope="${esc(o.id)}" aria-label="Исправить">✏️</button><button type="button" data-opd="${esc(o.id)}" aria-label="Удалить">🗑</button></span></div>`;
+}
+function money(){
+  let list=q?Object.values(S.ops).filter(o=>(o.note+' '+o.cat).toLowerCase().includes(q.toLowerCase())):(selDay&&selDay.startsWith(ym())?monthOps().filter(o=>o.date===selDay):monthOps());
+  list.sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
+  const cats={};
+  monthOps().filter(o=>o.type!=='in'&&o.cat!=='Копилка').forEach(o=>{cats[o.cat]=cats[o.cat]||{};add(cats[o.cat],o.cur,o.sum)});
+  const main=ls.get('mf-cur','сом');
+  const ce=Object.entries(cats).sort((a,b)=>(b[1][main]||0)-(a[1][main]||0));
+  const mx=Math.max(1,...ce.map(e=>e[1][main]||0));
+  let h=`<input class="search" id="q" type="search" placeholder="Поиск по всем записям" value="${esc(q)}" aria-label="Поиск">`;
+  if(!q){
+    h+=calendar();
+    h+=`<h2>На что ушли деньги</h2>`;
+    h+=ce.length?`<div class="zone">${ce.map(([c,v])=>`<div class="bar"><div class="l"><span>${ico(c)} ${esc(c)}</span><b>${esc(multi(v))}</b></div><div class="t"><i style="width:${Math.round((v[main]||0)/mx*100)}%;background:${col(c)}"></i></div></div>`).join('')}</div>`:`<div class="zone empty">Расходов за ${esc(MN[M].toLowerCase())} пока нет</div>`;
+  }
+  h+=`<h2>${q?'Найдено: '+list.length:selDay&&selDay.startsWith(ym())?'Записи за '+(+selDay.slice(8))+' '+MG[+selDay.slice(5,7)-1]+' <button type="button" data-cal="" style="border:0;background:var(--zone);border-radius:9px;padding:3px 9px;font-size:13px;color:var(--co2)">весь месяц ✕</button>':'Записи'}</h2>`;
+  if(!list.length)h+=`<div class="empty">${ready?'Нажми «+» внизу и запиши первую покупку или доход':'Загружаю…'}</div>`;
+  let last='';
+  list.forEach(o=>{if(o.date!==last){last=o.date;const[y,m,d]=o.date.split('-');h+=`<div class="day">${+d} ${MG[+m-1]}${+y!==Y||q?' '+y:''}${o.date===today()?' · сегодня':''}</div>`}h+=opRow(o)});
+  return h;
+}
+
+/* ---------- вкладка Планы ---------- */
+function planState(p){
+  if(p.kind==='month'){const paid=p.paid&&p.paid[ym()];let tag='';
+    if(!paid){const t=new Date();const cur=t.getFullYear()===Y&&t.getMonth()===M;const past=new Date(Y,M+1,0)<new Date(t.getFullYear(),t.getMonth(),t.getDate());
+      if(past||(cur&&p.day<t.getDate()))tag='<span class="tag late">просрочено</span>';else if(cur&&p.day-t.getDate()<=3)tag='<span class="tag soon">скоро</span>';}
+    return{paid,when:p.day?p.day+' числа':'',tag};}
+  if(p.kind==='year'){const paid=p.paid&&p.paid[String(Y)];let when='',tag='';
+    if(p.date){const[,m,d]=p.date.split('-');when=+d+' '+MG[+m-1];const due=new Date(Y,+m-1,+d),t=new Date(),diff=(due-t)/864e5;if(!paid&&Y===t.getFullYear()){if(diff<-1)tag='<span class="tag late">просрочено</span>';else if(diff<30)tag='<span class="tag soon">в этом месяце</span>';}}
+    return{paid,when,tag};}
+  let when='';if(p.date){const[y,m,d]=p.date.split('-');when='до '+(+d)+' '+MG[+m-1]+' '+y}
+  return{paid:p.done,when,tag:''};
+}
+function planRow(p){
+  const st=planState(p);
+  const lbl=p.kind==='month'||p.kind==='year'?'Оплатить':'Куплено';
+  const done=p.kind==='month'||p.kind==='year'?'Оплачено ✓':'Готово ✓';
+  return `<div class="plan"><button class="row" data-plan="${esc(p.id)}"><span class="ic" style="background:${col(p.cat||'Другое')}22">${p.kind==='goal'?pigEmo(p.name):ico(p.cat)}</span>
+  <span class="m"><b>${esc(p.name)}</b><small>${esc(KINDS[p.kind])}${st.when?' · '+esc(st.when):''}${p.sum?' · '+esc(fmt(p.sum,p.cur)):''}</small>${st.tag}</span></button>
+  ${st.paid?`<button class="act ok" data-unpay="${esc(p.id)}" title="Нажми, чтобы вернуть">${done}<small style="display:block;font-size:11px;font-weight:600;opacity:.8">↩ вернуть</small></button>`:`<button class="act" data-pay="${esc(p.id)}">${lbl}</button>`}</div>`;
+}
+function plans(){
+  const all=Object.values(S.plans);
+  const mo=all.filter(p=>p.kind==='month'),yr=all.filter(p=>p.kind==='year'),buy=all.filter(p=>p.kind==='buy'&&!p.done),goal=all.filter(p=>p.kind==='goal'&&!p.done);
+  const mT={},mP={},yT={},bT={},gT={};
+  mo.forEach(p=>{add(mT,p.cur,p.sum||0);if(p.paid&&p.paid[ym()])add(mP,p.cur,p.sum||0)});
+  yr.forEach(p=>add(yT,p.cur,p.sum||0));buy.forEach(p=>add(bT,p.cur,p.sum||0));goal.forEach(p=>add(gT,p.cur,p.sum||0));
+  const left={};Object.keys(mT).forEach(c=>left[c]=mT[c]-(mP[c]||0));
+  let h=`<div class="stats">
+   <div><small>Платежи за ${esc(MN[M].toLowerCase())}</small><b>${esc(multi(mT))}</b></div>
+   <div><small>Осталось оплатить</small><b class="neg">${esc(multi(left))}</b></div>
+   <div><small>Ежегодные за ${Y}</small><b>${esc(multi(yT))}</b></div>
+   <div><small>Надо купить</small><b>${esc(multi(bT))}</b></div></div>
+   <h2>Список</h2><div class="seg" role="group" aria-label="Фильтр">${[['all','Все'],...Object.entries(KINDS)].map(([k,v])=>`<button data-pf="${k}" aria-pressed="${pf===k}">${v}</button>`).join('')}</div>`;
+  const order={month:0,year:1,buy:2,goal:3};
+  let list=all.filter(p=>pf==='all'||p.kind===pf);
+  const act=list.filter(p=>!((p.kind==='buy'||p.kind==='goal')&&p.done));
+  const fin=list.filter(p=>(p.kind==='buy'||p.kind==='goal')&&p.done);
+  act.sort((a,b)=>order[a.kind]-order[b.kind]||(a.kind==='goal'||a.kind==='buy'?cv(a.sum||0,a.cur,'сом')-cv(b.sum||0,b.cur,'сом')||(a.ts||0)-(b.ts||0):0)||(a.kind==='month'?(a.day||0)-(b.day||0):(a.date||'9').slice(5).localeCompare((b.date||'9').slice(5))));
+  let lastK='';
+  act.forEach(p=>{if(pf==='all'&&p.kind!==lastK){lastK=p.kind;h+=`<div class="day">${KINDS[p.kind]}</div>`}h+=planRow(p)});
+  if(!act.length)h+=`<div class="empty">${ready?'Нажми «+» и добавь: что купить, ежемесячный или ежегодный платёж, или мечту в планы':'Загружаю…'}</div>`;
+  if(fin.length)h+=`<details><summary>Выполнено (${fin.length})</summary>${fin.sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||'')).map(planRow).join('')}</details>`;
+  if(goal.length&&(pf==='all'||pf==='goal'))h+=`<p class="note">Сумма всех планов: ${esc(multi(gT))}</p>`;
+  return h;
+}
+
+/* ---------- вкладка Отчёт ---------- */
+function rep(){
+  const ops=Object.values(S.ops).filter(o=>o.date&&o.date.startsWith(Y+'-')&&!o.init&&o.cat!=='Копилка');
+  const used=[...new Set(Object.values(S.ops).map(o=>o.cur))];
+  if(!rc||!used.includes(rc))rc=used.includes(ls.get('mf-cur','сом'))?ls.get('mf-cur','сом'):(used[0]||'сом');
+  const mi=Array(12).fill(0),mo=Array(12).fill(0),cats={};
+  ops.filter(o=>o.cur===rc).forEach(o=>{const m=+o.date.slice(5,7)-1;if(o.type==='in')mi[m]+=o.sum;else{mo[m]+=o.sum;cats[o.cat]=(cats[o.cat]||0)+o.sum}});
+  const ti=mi.reduce((a,b)=>a+b,0),to=mo.reduce((a,b)=>a+b,0),act=mo.filter(x=>x).length||1,mx=Math.max(1,...mi,...mo);
+  let h=`<h2>${Y} год</h2>`;
+  if(used.length>1)h+=`<div class="seg" role="group" aria-label="Валюта">${used.map(c=>`<button data-rc="${esc(c)}" aria-pressed="${c===rc}">${esc(c)}</button>`).join('')}</div><p></p>`;
+  h+=`<div class="stats"><button type="button" data-add="in"><small>Заработала ＋</small><b class="pos">${esc(fmt(ti,rc))}</b></button><button type="button" data-add="out"><small>Потратила ＋</small><b class="neg">${esc(fmt(to,rc))}</b></button>
+  <div><small>Осталось</small><b>${ti-to<0?'−':''}${esc(fmt(Math.abs(ti-to),rc))}</b></div><div><small>Средний расход в месяц</small><b>${esc(fmt(Math.round(to/act),rc))}</b><small style="opacity:.7">${act===1?'пока 1 месяц с расходами':'за '+act+' мес. с расходами'} · без копилок</small></div></div>
+  <h2>По месяцам</h2><div class="zone"><div class="leg"><span><i style="background:var(--in)"></i>доход</span><span><i style="background:var(--out)"></i>расход</span></div><div class="months">
+  ${MS.map((n,i)=>`<div class="mrow" title="${MN[i]}: +${fmt(mi[i],rc)} / −${fmt(mo[i],rc)}"><span>${n}</span><div class="bb"><i class="a" style="width:${mi[i]/mx*100}%"></i><i class="b" style="width:${mo[i]/mx*100}%"></i></div></div>`).join('')}</div></div>`;
+  const ce=Object.entries(cats).sort((a,b)=>b[1]-a[1]),cm=Math.max(1,...ce.map(e=>e[1]));
+  h+=`<h2>Куда уходит больше всего</h2>`+(ce.length?`<div class="zone">${ce.map(([c,v])=>`<div class="bar"><div class="l"><span>${esc(c)}</span><b>${esc(fmt(v,rc))} · ${Math.round(v/to*100)}%</b></div><div class="t"><i style="width:${v/cm*100}%;background:${col(c)}"></i></div></div>`).join('')}</div>`:`<div class="zone empty">За ${Y} год расходов пока нет</div>`);
+  h+=`<h2>Синхронизация</h2><div class="zone">${acct?`<p style="margin:0">Вход выполнен: <b>${esc(acct)}</b></p><p class="note">Записи одинаковые на телефоне и компьютере. Без интернета всё сохраняется и отправится, когда связь появится.</p><div class="btns"><button class="b2" data-acc="out">Выйти</button><button class="b2" data-acc="del" style="color:#c0392b">Удалить аккаунт</button></div>`:`<p style="margin:0">Войди, чтобы телефон и компьютер показывали одни и те же записи.</p><div class="btns"><button class="b1" data-acc="in">Войти</button></div>`}</div>`;
+  h+=`<p class="note" style="text-align:center;margin:18px 0 0"><a href="../privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a></p>`;
+  h+=`<h2>Резервная копия</h2><div class="zone"><p class="note" style="margin-top:0">Все записи хранятся только в этом телефоне. Раз в неделю сохраняй копию в «Файлы» или в Заметки, чтобы ничего не потерять.</p>
+  <div class="btns"><button class="b1" data-bk="file">Сохранить файл</button><button class="b2" data-bk="copy">Скопировать текстом</button></div>
+  <div class="btns"><label class="b2" style="flex:1 1 120px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer">Восстановить из файла<input type="file" id="bkf" accept=".json,application/json,text/plain" hidden></label><button class="b2" data-bk="paste">Вставить текст</button></div>
+  <p class="note" id="bkm"></p></div>`;
+  return h;
+}
+
+/* ---------- копия ---------- */
+function bkMsg(t){const m=$('#bkm');if(m)m.textContent=t}
+function restore(txt){
+  try{const d=JSON.parse(txt);if(!d||typeof d.ops!=='object'||typeof d.plans!=='object')throw 0;
+    S={ops:{...S.ops,...d.ops},plans:{...S.plans,...d.plans}};ls.set('mf-data',S);render();bkMsg('Готово: записей '+Object.keys(d.ops).length+', планов '+Object.keys(d.plans).length)}
+  catch(e){bkMsg('Это не файл копии финансов')}
+}
+function backup(kind){
+  const txt=JSON.stringify(S);
+  if(kind==='file'){const b=new Blob([txt],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='finansy-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();bkMsg('Файл сохранён — найди его в «Файлы» → Загрузки')}
+  else if(kind==='copy'){navigator.clipboard.writeText(txt).then(()=>bkMsg('Скопировано — вставь в Заметки'),()=>bkMsg('Не получилось скопировать'))}
+  else{card.innerHTML=`<h2>Вставить копию</h2><textarea class="in" id="ptx" style="height:160px;padding:12px" placeholder="Вставь сюда скопированный текст"></textarea><div class="btns"><button class="b1" id="pok">Восстановить</button><button class="b2" id="pcn">Отмена</button></div>`;sheet.classList.add('on');card.querySelector('#pcn').onclick=close;card.querySelector('#pok').onclick=()=>{const v=card.querySelector('#ptx').value;close();restore(v)}}
+}
+
+/* ---------- отрисовка ---------- */
+function render(){
+  head();
+  const f=document.activeElement&&document.activeElement.id==='q';
+  $('#main').innerHTML=tab==='money'?money():tab==='plans'?plans():tab==='save'?savings():rep();
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('#fab').style.display=tab==='rep'||tab==='save'?'none':'';
+  if(f){const i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+}
+
+/* ---------- формы ---------- */
+const sheet=$('#sheet'),card=$('#card');
+function close(){sheet.classList.remove('on')}
+sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const chips=(arr,v,name)=>`<div class="chips" data-g="${name}">${arr.map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${c===v}">${name==='cat'?'<span class="ce">'+ico(c)+'</span>':''}${esc(c)}</button>`).join('')}</div>`;
+const curSel=v=>`<select class="in" id="fcur" aria-label="Валюта">${CURS.map(c=>`<option ${c===v?'selected':''}>${c}</option>`).join('')}</select>`;
+card.addEventListener('click',e=>{const b=e.target.closest('.chips button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.parentNode.dataset.g==='type'||b.parentNode.dataset.g==='kind')card.dispatchEvent(new CustomEvent('re'))});
+const pick=g=>{const b=card.querySelector(`[data-g="${g}"] [aria-pressed=true]`);return b?b.dataset.v:''};
+const num=v=>parseFloat(String(v).replace(/\s/g,'').replace(',','.'));
+
+function opForm(o,pt,dt){
+  const ed=!!o;o=o||{type:pt||'out',cur:ls.get('mf-cur','сом'),cat:'',date:dt||today()};
+  let type=o.type==='in'?'Доход':'Расход';
+  const draw=()=>{
+    const cats=type==='Доход'?CIN:COUT;const cat=cats.includes(o.cat)?o.cat:cats[0];
+    const keep={s:card.querySelector('#fsum')?.value,n:card.querySelector('#fnote')?.value,d:card.querySelector('#fdate')?.value,c:card.querySelector('#fcur')?.value};
+    card.innerHTML=`<h2>${ed?'Изменить запись':'Новая запись'}</h2>${chips(['Расход','Доход'],type,'type')}
+    <label class="f" for="fsum">Сумма</label><div class="pair"><input class="in amt" id="fsum" inputmode="decimal" placeholder="0" value="${esc(keep.s??(o.sum??''))}">${curSel(keep.c||o.cur)}</div>
+    <label class="f" for="fnote">${type==='Доход'?'За что получила':'Что купила / на что потратила'}</label><input class="in" id="fnote" maxlength="120" placeholder="${type==='Доход'?'Например: тур в Шанхай, комиссия':'Например: продукты, такси, крем'}" value="${esc(keep.n??(o.note||''))}">
+    <label class="f">Категория</label>${chips(cats,cat,'cat')}
+    <label class="f" for="fdate">Дата</label><input class="in" id="fdate" type="date" value="${esc(keep.d||o.date)}">
+    <div class="btns"><button class="b1" id="ok">Сохранить</button><button class="b2" id="cn">Отмена</button>${ed?'<button class="b3" id="dl">Удалить</button>':''}</div><p class="note" id="err"></p>`;
+    card.querySelector('#ok').onclick=()=>{
+      const sum=num(card.querySelector('#fsum').value);if(!(sum>0)){card.querySelector('#err').textContent='Введи сумму больше нуля';return}
+      const cur=card.querySelector('#fcur').value;ls.set('mf-cur',cur);
+      save('ops',{...o,type:pick('type')==='Доход'?'in':'out',sum,cur,note:card.querySelector('#fnote').value.trim(),cat:pick('cat'),date:card.querySelector('#fdate').value||today(),ts:o.ts||Date.now()});close();};
+    card.querySelector('#cn').onclick=close;
+    if(ed)card.querySelector('#dl').onclick=()=>{const b=card.querySelector('#dl');if(b.dataset.c){remove('ops',o.id);close()}else{b.dataset.c=1;b.textContent='Точно удалить?'}};
+  };
+  card.removeEventListener('re',card._re);card.addEventListener('re',card._re=()=>{type=pick('type');draw()});
+  draw();sheet.classList.add('on');if(!ed)setTimeout(()=>card.querySelector('#fsum').focus(),50);
+}
+function planForm(p){
+  const ed=!!p;p=p||{kind:pf!=='all'?pf:'buy',cur:ls.get('mf-cur','сом'),cat:'Счета'};
+  let kind=KINDS[p.kind];
+  const draw=()=>{
+    const k=Object.keys(KINDS).find(x=>KINDS[x]===kind);
+    const keep={n:card.querySelector('#pname')?.value,s:card.querySelector('#fsum')?.value,c:card.querySelector('#fcur')?.value,d:card.querySelector('#pday')?.value,dt:card.querySelector('#pdate')?.value,nt:card.querySelector('#pnote')?.value};
+    let when='';
+    if(k==='month')when=`<label class="f" for="pday">Какого числа платить</label><input class="in" id="pday" type="number" inputmode="numeric" min="1" max="31" placeholder="Например: 5" value="${esc(keep.d??(p.day||''))}">`;
+    else when=`<label class="f" for="pdate">${k==='year'?'Дата платежа (каждый год)':'К какой дате (не обязательно)'}</label><input class="in" id="pdate" type="date" value="${esc(keep.dt??(p.date||''))}">`;
+    const st=ed?planState(p):null;
+    card.innerHTML=`<h2>${ed?'Изменить план':'Новый план'}</h2>${chips(Object.values(KINDS),kind,'kind')}
+    <label class="f" for="pname">${k==='month'||k==='year'?'За что платить':k==='buy'?'Что купить':'Что хочу'}</label><input class="in" id="pname" maxlength="120" placeholder="${k==='month'?'Аренда, интернет, телефон':k==='year'?'Страховка, домен сайта':k==='buy'?'Кроссовки, шампунь':'Ноутбук, поездка'}" value="${esc(keep.n??(p.name||''))}">
+    <label class="f" for="fsum">Сумма</label><div class="pair"><input class="in amt" id="fsum" inputmode="decimal" placeholder="0" value="${esc(keep.s??(p.sum??''))}">${curSel(keep.c||p.cur)}</div>
+    ${when}
+    <label class="f">Категория расхода</label>${chips(COUT,COUT.includes(p.cat)?p.cat:'Другое','cat')}
+    <label class="f" for="pnote">Заметка</label><input class="in" id="pnote" maxlength="200" placeholder="Где купить, ссылка, реквизиты" value="${esc(keep.nt??(p.note||''))}">
+    <div class="btns"><button class="b1" id="ok">Сохранить</button><button class="b2" id="cn">Отмена</button>
+    ${ed&&st.paid&&(p.kind==='month'||p.kind==='year')?`<button class="b2" id="un">Отменить оплату за ${p.kind==='month'?esc(MN[M].toLowerCase()):Y}</button>`:''}
+    ${ed&&p.done?'<button class="b2" id="un">Вернуть в список</button>':''}
+    ${ed?'<button class="b3" id="dl">Удалить</button>':''}</div><p class="note" id="err"></p>`;
+    card.querySelector('#ok').onclick=()=>{
+      const name=card.querySelector('#pname').value.trim();if(!name){card.querySelector('#err').textContent='Напиши название';return}
+      const sum=num(card.querySelector('#fsum').value)||0;const kk=Object.keys(KINDS).find(x=>KINDS[x]===pick('kind'));
+      const o={...p,kind:kk,name,sum,cur:card.querySelector('#fcur').value,cat:pick('cat'),note:card.querySelector('#pnote').value.trim(),ts:p.ts||Date.now()};
+      if(kk==='month'){const d=parseInt(card.querySelector('#pday').value);o.day=d>=1&&d<=31?d:1;delete o.date}else{o.date=card.querySelector('#pdate').value||'';delete o.day}
+      if(kk==='year'&&!o.date){card.querySelector('#err').textContent='Укажи дату платежа';return}
+      save('plans',o);close();};
+    card.querySelector('#cn').onclick=close;
+    const un=card.querySelector('#un');if(un)un.onclick=()=>unpay(p);
+    if(ed)card.querySelector('#dl').onclick=()=>{const b=card.querySelector('#dl');if(b.dataset.c){remove('plans',p.id);close()}else{b.dataset.c=1;b.textContent='Точно удалить?'}};
+  };
+  card.removeEventListener('re',card._re);card.addEventListener('re',card._re=()=>{kind=pick('kind');draw()});
+  draw();sheet.classList.add('on');
+}
+function pay(p){
+  const t=today();let date=t,key=null;
+  if(p.kind==='month'){key=ym();if(!t.startsWith(key))date=key+'-'+pad(Math.min(p.day||1,new Date(Y,M+1,0).getDate()))}
+  else if(p.kind==='year'){key=String(Y);if(!t.startsWith(key))date=Y+'-'+(p.date?p.date.slice(5):'12-31')}
+  let opId=null;
+  if(p.sum>0){opId=uid();save('ops',{id:opId,type:'out',sum:p.sum,cur:p.cur,cat:p.cat||'Другое',note:p.name,date,ts:Date.now(),plan:p.id})}
+  const o={...p};
+  if(key){o.paid={...(p.paid||{}),[key]:opId||true}}else{o.done=true;o.doneAt=t;o.op=opId}
+  save('plans',o);
+  status(p.sum>0?'Записала в расходы: '+p.name+' — '+fmt(p.sum,p.cur):'Отмечено');
+}
+function unpay(p){
+  const o={...p};let opId=null;
+  if(p.kind==='month'||p.kind==='year'){const key=p.kind==='month'?ym():String(Y);opId=p.paid&&p.paid[key];o.paid={...p.paid};delete o.paid[key]}
+  else{opId=p.op;o.done=false;delete o.doneAt;delete o.op}
+  if(typeof opId==='string'&&S.ops[opId])remove('ops',opId);
+  save('plans',o);close();
+}
+
+/* ---------- отмена удаления ---------- */
+
+/* ---------- отмена любого действия + общая история изменений ---------- */
+let UB={t:0,items:[]},noRec=0;
+function hlab(o){if(!o)return '';return [o.name||o.note||o.cat||'',o.sum?fmt(o.sum,o.cur||''):''].filter(Boolean).join(' · ').slice(0,70)}
+function hrec(c,id,prev,next){if(noRec)return;const cp=x=>x==null?null:JSON.parse(JSON.stringify(x));
+  try{if(prev&&next&&JSON.stringify(prev)===JSON.stringify(next))return}catch(e){}
+  const now=Date.now();if(now-UB.t>1500)UB.items=[];UB.t=now;if(!UB.items.some(i=>i.c===c&&i.id===id))UB.items.push({c,id,prev:cp(prev)});
+  try{const a=JSON.parse(localStorage.getItem('mf-undo')||'[]'),L=a[a.length-1],path=c+'/'+id;
+    if(L&&L.app==='finance'&&L.path===path&&now-L.t<8000){L.t=now;L.del=next===undefined;L.lab=hlab(next)||L.lab}
+    else a.push({id:now.toString(36)+Math.random().toString(36).slice(2,6),app:'finance',path,prev:cp(prev),ex:!!prev,del:next===undefined,lab:hlab(next||prev),t:now});
+    localStorage.setItem('mf-undo',JSON.stringify(a.slice(-80)))}catch(e){}
+  const items=UB.items.slice();
+  setTimeout(()=>undoBar(next===undefined?'Удалено':prev?'Изменено':'Добавлено',()=>hundo(items)),0);}
+function hundo(items){noRec++;try{items.slice().reverse().forEach(i=>i.prev?save(i.c,i.prev):S[i.c][i.id]&&remove(i.c,i.id))}finally{noRec--}status('Отменено ✓');const t=document.getElementById('svt');if(t)t.remove();}
+function hredo(){let q=[];try{q=JSON.parse(localStorage.getItem('mf-redo')||'[]')}catch(e){}if(!q.length||!store)return;localStorage.setItem('mf-redo','[]');
+  noRec++;try{q.forEach(e=>{const[c,id]=e.path.split('/');if(!S[c])return;e.ex&&e.prev?save(c,e.prev):S[c][id]&&remove(c,id)})}finally{noRec--}status('Вернула как было ✓');}
+function undoBar(txt,fn){let b=document.getElementById('undo');if(b)b.remove();b=document.createElement('div');b.id='undo';
+  b.innerHTML=`<span>${esc(txt)}</span><button type="button">↶ Отменить</button>`;document.body.appendChild(b);
+  const t=setTimeout(()=>b.remove(),6000);b.querySelector('button').onclick=()=>{clearTimeout(t);b.remove();fn()}}
+/* ---------- события ---------- */
+$('#main').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-ope]'),dl=e.target.closest('[data-opd]');
+  if(ed){e.stopPropagation();return opForm(S.ops[ed.dataset.ope])}
+  if(dl){e.stopPropagation();if(!dl.dataset.c){document.querySelectorAll('[data-opd][data-c]').forEach(x=>{delete x.dataset.c;x.textContent='🗑';x.classList.remove('sure')});dl.dataset.c=1;dl.textContent='Удалить?';dl.classList.add('sure');setTimeout(()=>{if(dl.isConnected&&dl.dataset.c){delete dl.dataset.c;dl.textContent='🗑';dl.classList.remove('sure')}},4000);return}
+    const o=S.ops[dl.dataset.opd];if(!o)return;remove('ops',o.id);undoBar('Запись удалена',()=>save('ops',o));return}
+  const t=e.target.closest('[data-op],[data-plan],[data-pay],[data-unpay],[data-pf],[data-rc],[data-bk],[data-acc]');if(!t)return;
+  if(t.dataset.acc)return FD.onAcc&&FD.onAcc(t.dataset.acc);
+  if(t.dataset.bk)return backup(t.dataset.bk);
+  if(t.dataset.op)opForm(S.ops[t.dataset.op]);
+  else if(t.dataset.pay){const p=S.plans[t.dataset.pay];if(!p)return;if(t.dataset.c!=='1'){document.querySelectorAll('[data-pay][data-c]').forEach(x=>{delete x.dataset.c;x.textContent=x.dataset.l;x.classList.remove('sure')});t.dataset.l=t.textContent;t.dataset.c='1';t.textContent='Точно?';t.classList.add('sure');setTimeout(()=>{if(t.isConnected&&t.dataset.c){delete t.dataset.c;t.textContent=t.dataset.l;t.classList.remove('sure')}},4000);return}pay(p);}
+  else if(t.dataset.unpay){const p=S.plans[t.dataset.unpay];if(!p)return;if(t.dataset.c!=='1'){t.dataset.c='1';t.innerHTML=(p.kind==='month'||p.kind==='year'?'Не оплачено?':'Не куплено?');return}unpay(p);status('Вернула в список: '+p.name);}
+  else if(t.dataset.plan)planForm(S.plans[t.dataset.plan]);
+  else if(t.dataset.pf){pf=t.dataset.pf;render()}
+  else if(t.dataset.rc){rc=t.dataset.rc;render()}
+});
+$('#main').addEventListener('change',e=>{if(e.target.id==='bkf'&&e.target.files[0])e.target.files[0].text().then(restore)});
+$('#main').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;render()}});
+$('#prev').onclick=()=>{M--;if(M<0){M=11;Y--}render()};
+$('#next').onclick=()=>{M++;if(M>11){M=0;Y++}render()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;ls.set('mf-tab',tab);q='';render();scrollTo(0,0)});
+/* ---------- иконки, копилка, календарь ---------- */
+function ico(c,t){const I={'Еда':'🍎','Кафе':'☕','Транспорт':'🚕','Дом':'🏠','Связь и интернет':'📶','Красота':'💅','Здоровье':'💊','Одежда':'👗','Обучение':'📚','Бизнес':'💼','Подарки':'🎁','Отдых':'🏖','Счета':'🧾','Кредиты':'🏦','Копилка':'💎','Работа':'💼','Туры':'🛳','Салон':'💇‍♀️','Команда':'👥','Подарок':'🎁'};return I[c]||(t==='in'?'💰':'📦');}
+var selDay='';
+function pigSaved(id){const r={};Object.values(S.ops).forEach(o=>{if(o.cat==='Копилка'&&o.goal===id)add(r,o.cur,o.type==='in'?-o.sum:o.sum)});return r;}
+function piggy(){const G=Object.values(S.plans).filter(p=>p.kind==='goal'&&!p.done);
+  let h=`<h2>Копилки</h2><div class="pigs">`;
+  G.forEach(p=>{const sv=pigSaved(p.id),have=sv[p.cur]||0,pct=p.sum?Math.min(100,Math.round(have/p.sum*100)):0,left=Math.max(0,(p.sum||0)-have);
+    const emo=/машин|авто/i.test(p.name)?'🚗':/квартир|дом/i.test(p.name)?'🏡':/путеш|тур|круиз|отпуск/i.test(p.name)?'✈️':/телефон|ноут|айфон/i.test(p.name)?'📱':'🎯';
+    h+=`<div class="pig"><div class="jar"><i style="height:${pct}%"></i><b>${emo}</b></div><div><b style="font-size:16.5px">${esc(p.name)}</b><div class="pb"><i style="width:${pct}%"></i></div>
+      <div style="font-size:13.5px">Накоплено <b>${esc(fmt(have,p.cur))}</b> из ${esc(fmt(p.sum||0,p.cur))} · ${pct}%${left?` · осталось ${esc(fmt(left,p.cur))}`:' · цель достигнута 🎉'}</div>
+      <div class="pa"><button type="button" data-pig="${esc(p.id)}">＋ Положить</button><button type="button" class="g" data-plan="${esc(p.id)}">Изменить</button></div></div></div>`;});
+  h+=`<button type="button" class="newpig" data-pignew="1">＋ Новая копилка${G.length?'':' — например «Машина 12 000 $» или «Квартира»'}</button></div>`;return h;}
+function calendar(){const first=new Date(Y,M,1),days=new Date(Y,M+1,0).getDate(),off=(first.getDay()+6)%7,net={};
+  monthOps().forEach(o=>{const d=+o.date.slice(8);net[d]=net[d]||{i:0,o:0};if(o.cur===ls.get('mf-cur','сом')){if(o.type==='in')net[d].i+=o.sum;else net[d].o+=o.sum}else{net[d][o.type==='in'?'i':'o']+=0.0001}});
+  const short=v=>v>=1000?Math.round(v/100)/10+'к':String(Math.round(v));
+  let h=`<h2>📅 Календарь</h2><div class="cal">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(w=>`<div class="w">${w}</div>`).join('')}${'<div class="e"></div>'.repeat(off)}`;
+  for(let d=1;d<=days;d++){const k=Y+'-'+pad(M+1)+'-'+pad(d),n=net[d];h+=`<button type="button" data-cal="${k}" class="${k===today()?'td':''} ${k===selDay?'sel':''}">${d}${n?`${n.i?`<small class="p">${n.i>=1?"+"+short(n.i):"•"}</small>`:''}${n.o?`<small class="n">${n.o>=1?"−"+short(n.o):"•"}</small>`:''}`:''}</button>`;}
+  return h+`</div>`;}
+function pigNew(){card.innerHTML=`<h2>Новая копилка</h2><div class="chips">${[['Машина','12000','$'],['Квартира','50000','$'],['Путешествие','2000','$'],['Подушка безопасности','100000','сом']].map(([n,s2,c])=>`<button type="button" data-pq="${n}|${s2}|${c}">${n}</button>`).join('')}</div>
+  <label class="f" for="pgn">На что копим</label><input class="in" id="pgn" maxlength="80" placeholder="Например: Машина">
+  <label class="f" for="fsum">Сколько нужно</label><div class="pair"><input class="in amt" id="fsum" inputmode="decimal" placeholder="0">${curSel(ls.get('mf-cur','сом'))}</div>
+  <div class="btns"><button class="b1" id="ok">Создать</button><button class="b2" id="cn">Отмена</button></div><p class="note" id="err"></p>`;sheet.classList.add('on');
+  card.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const [n,s2,c]=b.dataset.pq.split('|');card.querySelector('#pgn').value=n;card.querySelector('#fsum').value=s2;card.querySelector('#fcur').value=c;});
+  card.querySelector('#cn').onclick=close;
+  card.querySelector('#ok').onclick=()=>{const name=card.querySelector('#pgn').value.trim(),sum=num(card.querySelector('#fsum').value)||0;if(!name||!sum){card.querySelector('#err').textContent='Напиши название и сумму';return}
+    save('plans',{kind:'goal',name,sum,cur:card.querySelector('#fcur').value,cat:'Другое',note:'',date:'',ts:Date.now()});close();};}
+function pigPut(p){const sv=pigSaved(p.id);card.innerHTML=`<h2>В копилку «${esc(p.name)}»</h2><p class="note">Уже накоплено: ${esc(fmt(sv[p.cur]||0,p.cur))} из ${esc(fmt(p.sum||0,p.cur))}</p>
+  <label class="f" for="fsum">Сколько кладу</label><div class="pair"><input class="in amt" id="fsum" inputmode="decimal" placeholder="0">${curSel(p.cur)}</div>
+  <div class="btns"><button class="b1" id="ok">Положить</button><button class="b2" id="cn">Отмена</button></div><p class="note" id="err"></p>`;sheet.classList.add('on');setTimeout(()=>card.querySelector('#fsum').focus(),80);
+  card.querySelector('#cn').onclick=close;
+  card.querySelector('#ok').onclick=()=>{const v=num(card.querySelector('#fsum').value);if(!(v>0)){card.querySelector('#err').textContent='Напиши сумму';return}
+    save('ops',{type:'out',cat:'Копилка',sum:v,cur:card.querySelector('#fcur').value,date:today(),note:'В копилку: '+p.name,goal:p.id,ts:Date.now()});close();};}
+/* ---------- вкладка Накопления ---------- */
+const pigEmo=n=>/машин|авто/i.test(n)?'🚗':/кредит|optima|оптима|окк|банк|долг/i.test(n)?'🏦':/курс|учёб|учеб|обуч/i.test(n)?'🎓':/доход|зарплат/i.test(n)?'💰':/квартир|дом/i.test(n)?'🏡':/путеш|тур|круиз|отпуск/i.test(n)?'✈️':/телефон|ноут|айфон/i.test(n)?'📱':/подушк/i.test(n)?'🛟':'🎯';
+const pigOps=id=>Object.values(S.ops).filter(o=>o.cat==='Копилка'&&o.goal===id).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
+const curM=()=>today().slice(0,7);
+const mEnd=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(new Date(d.getFullYear(),d.getMonth()+1,0).getDate())};
+function gHave(p){if(!p.monthly)return pigSaved(p.id);const r={};pigOps(p.id).filter(o=>o.date.startsWith(curM())).forEach(o=>add(r,o.cur,o.type==='in'?-o.sum:o.sum));return r;}
+const dTxt=s=>{const[y,m,d]=s.split('-');return +d+' '+MG[+m-1]+' '+y};
+function pace(p,have){if(p.monthly)p={...p,due:mEnd()};if(!p.due)return '';const left=Math.max(0,(p.sum||0)-have);const days=Math.ceil((new Date(p.due+'T23:59:59')-new Date())/864e5);
+  if(!left)return `<div class="svp ok">Цель достигнута 🎉</div>`;if(days<=0)return `<div class="svp">Срок прошёл · осталось ${esc(fmt(left,p.cur))}</div>`;
+  const r=v=>esc(fmt(Math.ceil(v),p.cur));
+  if(p.monthly)return `<div class="svp"><small>До ${esc(dTxt(p.due))} (${days} дн.) отложить:</small><div class="svr" style="grid-template-columns:1fr 1fr"><span><b>${r(left/days)}</b>в день</span><span><b>${r(Math.min(left,left/days*7))}</b>в неделю</span></div></div>`;
+  return `<div class="svp"><small>Чтобы успеть к ${esc(dTxt(p.due))} (${days} дн.) откладывай:</small><div class="svr"><span><b>${r(left/days)}</b>в день</span><span><b>${r(left/days*7)}</b>в неделю</span><span><b>${r(left/days*30.44)}</b>в месяц</span></div></div>`;}
+const svRate=()=>+ls.get('mf-rate',87.5)||87.5;
+const cv=(v,from,to)=>from===to?v:from==='$'&&to==='сом'?v*svRate():from==='сом'&&to==='$'?v/svRate():0;
+const inCur=(o,to)=>Object.entries(o).reduce((a,[c,v])=>a+cv(v,c,to),0);
+function svStat(p){const sv=gHave(p),have=inCur(sv,p.cur),left=Math.max(0,(p.sum||0)-have),pct=p.sum?Math.min(100,Math.floor(have/p.sum*1000)/10):0;
+  const due=p.monthly?mEnd():p.due,days=due?Math.ceil((new Date(due+'T23:59:59')-new Date())/864e5):0;
+  const perM=left&&days>0?(p.monthly?left:left/Math.max(1,days/30.44)):0;return {sv,have,left,pct,due,days,perM};}
+function savings(){const G=Object.values(S.plans).filter(p=>p.kind==='goal').sort((a,b)=>(a.done?1:0)-(b.done?1:0)||cv(a.sum||0,a.cur,'сом')-cv(b.sum||0,b.cur,'сом')||(a.ts||0)-(b.ts||0));
+  const rate=svRate(),tot={};G.forEach(p=>{const sv=pigSaved(p.id);Object.keys(sv).forEach(c=>add(tot,c,sv[c]))});
+  const totS=inCur(tot,'сом');
+  const inc={};Object.values(S.ops).filter(o=>o.type==='in'&&o.cat!=='Копилка'&&!o.init&&o.date&&o.date.startsWith(curM())).forEach(o=>add(inc,o.cur,o.sum));
+  let needS=0;const need={};G.filter(p=>!p.done&&p.sum).forEach(p=>{const st=svStat(p);if(st.perM){add(need,p.cur,Math.ceil(st.perM));needS+=cv(st.perM,p.cur,'сом')}});
+  const ni=inCur(inc,'сом');
+  let h=`<div class="svtot"><span class="svgem">💎</span><small>Все мои копилки</small><div class="num">${esc(fmt(Math.round(totS),'сом'))}</div><small>${Object.keys(tot).length>1||tot['$']?esc(multi(tot))+' · ':''}${G.length} ${G.length===1?'копилка':G.length<5?'копилки':'копилок'}</small></div>`;
+  G.forEach(p=>{const st=svStat(p),pct=st.pct;const anyCur=Object.keys(st.sv).some(c=>c!==p.cur&&st.sv[c]);
+    const shown=anyCur?esc(multi(st.sv)):esc(fmt(Math.round(st.have*100)/100,p.cur));
+    h+=`<div class="svc" data-svo="${esc(p.id)}" role="button" tabindex="0"><div class="svh"><span class="sve">${pigEmo(p.name)}</span><span class="svn">${esc(p.name)}${p.monthly?`<small>каждый месяц · ${esc(MN[new Date().getMonth()].toLowerCase())}</small>`:!p.sum?'<small>без цели по сумме</small>':p.due?`<small>до ${esc(dTxt(p.due))}</small>`:'<small>срок не указан — нажми, чтобы указать</small>'}</span>${p.sum?`<span class="svpc">${pct}%</span>`:''}</div>
+      <div class="svm">${shown}${p.sum?`<small> из ${esc(fmt(p.sum,p.cur))}</small>`:''}</div>${anyCur&&p.sum?`<div class="svx">≈ ${esc(fmt(Math.round(st.have*100)/100,p.cur))} по курсу ${rate}</div>`:''}
+      ${p.sum?`<div class="svb"><i style="width:${Math.max(pct,pct?1.5:0)}%"></i></div><div class="svl">${st.left?'Осталось '+esc(fmt(Math.ceil(st.left),p.cur))+(p.monthly?' в этом месяце':''):p.monthly?'Этот месяц закрыт ✓':'Накоплено полностью 🎉'}</div>`:''}
+      ${p.sum?pace(p,st.have):''}
+      <div class="sva"><button type="button" data-svin="${esc(p.id)}">＋ Пополнить</button><button type="button" class="g" data-svout="${esc(p.id)}">− Сняла</button></div></div>`;});
+  h+=`<button type="button" class="newpig" data-pignew="1">＋ Новая копилка</button>`;
+  h+=`<div class="svinc"><div class="svh"><span class="sve" style="background:#dcf5e6">📊</span><span class="svn">Анализ на ${esc(MN[new Date().getMonth()].toLowerCase())}<small>доход из вкладки «Деньги»</small></span></div>
+    <div class="svrow"><span>Заработала за месяц</span><b style="color:#1d7a3c">${Object.keys(inc).length?'+'+esc(multi(inc)):'0'}</b></div>
+    <div class="svrow"><span>Нужно отложить в этом месяце, чтобы успеть по всем срокам</span><b>${esc(fmt(Math.round(needS),'сом'))}</b></div>
+    ${G.filter(p=>!p.done&&p.sum).map(p=>{const st=svStat(p);return st.perM?`<div class="svrow s"><span>${pigEmo(p.name)} ${esc(p.name)}</span><span>${esc(fmt(Math.ceil(st.perM),p.cur))}${p.cur==='$'?' ≈ '+esc(fmt(Math.round(st.perM*rate),'сом')):''}</span></div>`:''}).join('')}
+    <div class="svp" style="margin-top:4px">${needS?(ni>=needS?'Дохода хватает ✓ останется ≈ '+esc(fmt(Math.round(ni-needS),'сом')):'Не хватает ≈ <b>'+esc(fmt(Math.round(needS-ni),'сом'))+'</b> — столько нужно заработать сверху'):'Укажи сроки у копилок — посчитаю, сколько откладывать'}</div>
+    <small style="opacity:.6">Курс: 1 $ = ${rate} сом · <button type="button" data-svrate="1" style="border:0;background:none;color:var(--co2);padding:0;font:inherit;text-decoration:underline">изменить</button></small>
+    <button type="button" class="svadd" data-add="in">＋ Записать доход</button></div>`;
+  h+=`<div class="svsum"><div class="svsh">Итого во всех копилках</div>${G.map(p=>{const sv=pigSaved(p.id);return `<div class="svrow s"><span>${pigEmo(p.name)} ${esc(p.name)}</span><span>${Object.keys(sv).length?esc(multi(sv)):'0'}</span></div>`}).join('')}
+    <div class="svrow t"><span>Всего</span><b>${esc(fmt(Math.round(totS),'сом'))}</b></div>${tot['$']?`<small style="opacity:.6">доллары пересчитаны по курсу ${rate}</small>`:''}</div>`;
+  return h;}
+function svToast(p,before){const st=svStat(p);let t=document.getElementById('svt');if(t)t.remove();t=document.createElement('div');t.id='svt';t.className='svt';
+  const d=st.have-before;
+  t.innerHTML=`<b>${pigEmo(p.name)} ${esc(p.name)}: ${d>=0?'+':'−'}${esc(fmt(Math.abs(Math.round(d*100)/100),p.cur))}</b><br>Теперь ${esc(multi(st.sv)||'0')}${p.sum?` · ${st.pct}% от ${esc(fmt(p.sum,p.cur))}`:''}${st.perM?`<br>Дальше нужно ≈ ${esc(fmt(Math.ceil(st.perM),p.cur))} в месяц`:''}${p.sum&&!st.left?'<br>Цель закрыта 🎉':''}`;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),5000);t.onclick=()=>t.remove();}
+function svMove(p,dir,o){const ed=!!o;o=o||{};const sv=pigSaved(p.id),bef=svStat(p).have;
+  card.innerHTML=`<h2>${dir>0?'＋ Пополнить':'− Сняла'} · ${esc(p.name)}</h2><p class="note">Сейчас: ${esc(multi(sv)||'0')}${p.sum?' из '+esc(fmt(p.sum,p.cur)):''}</p>
+  <label class="f" for="fsum">Сумма</label><div class="pair"><input class="in amt" id="fsum" inputmode="decimal" placeholder="0" value="${ed?esc(String(o.sum)):''}">${curSel(o.cur||ls.get('mf-svcur','сом'))}</div>
+  <label class="f">Где лежат</label><div class="chips" id="wh">${['На карте','Наличными','На депозите'].map(w=>`<button type="button" data-w="${w}" ${(o.where||'На карте')===w?'aria-pressed="true"':''}>${w}</button>`).join('')}</div>
+  <label class="f" for="fdt">Дата</label><input class="in" id="fdt" type="date" value="${esc(o.date||today())}">
+  <label class="f" for="fnt">Заметка</label><input class="in" id="fnt" maxlength="80" placeholder="Например: с продажи круиза" value="${esc(o.memo||'')}">
+  <div class="btns"><button class="b1" id="ok">${ed?'Сохранить':dir>0?'Пополнить':'Снять'}</button><button class="b2" id="cn">Отмена</button></div><p class="note" id="err"></p>`;sheet.classList.add('on');setTimeout(()=>card.querySelector('#fsum').focus(),80);
+  let where=o.where||'На карте';card.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{where=b.dataset.w;card.querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});
+  card.querySelector('#cn').onclick=close;
+  card.querySelector('#ok').onclick=()=>{const v=num(card.querySelector('#fsum').value);if(!(v>0)){card.querySelector('#err').textContent='Напиши сумму';return}
+    const memo=card.querySelector('#fnt').value.trim();ls.set('mf-svcur',card.querySelector('#fcur').value);
+    save('ops',{...o,type:dir>0?'out':'in',cat:'Копилка',sum:v,cur:card.querySelector('#fcur').value,date:card.querySelector('#fdt').value||today(),where,memo,note:(dir>0?'В копилку: ':'Из копилки: ')+p.name+(memo?' · '+memo:''),goal:p.id,ts:o.ts||Date.now()});close();svToast(p,bef);};}
+function svOpen(p){const sv=pigSaved(p.id),ops=pigOps(p.id);
+  card.innerHTML=`<h2>${pigEmo(p.name)} ${esc(p.name)}</h2><p class="note">Накоплено ${esc(multi(sv)||'0')}${p.sum?' из '+esc(fmt(p.sum,p.cur)):''}${p.due?' · срок '+esc(dTxt(p.due)):''}</p>
+  <div class="btns"><button class="b1" id="sin">＋ Пополнить</button><button class="b2" id="sout">− Сняла</button></div>
+  <h2 style="margin-top:14px">История</h2>${ops.length?ops.map(o=>{const s=o.type!=='in';return `<div class="svh2"><span><b class="${s?'pos':'neg'}">${s?'+':'−'}${esc(fmt(o.sum,o.cur))}</b><small>${o.init?'Начальный остаток · ':''}${esc(dTxt(o.date))}${o.where?' · '+esc(o.where):''}${o.memo?' · '+esc(o.memo):''}</small></span><button type="button" data-hse="${esc(o.id)}" aria-label="Исправить">✏️</button><button type="button" data-hsd="${esc(o.id)}" aria-label="Удалить">🗑</button></div>`}).join(''):'<p class="note">Пока пусто — нажми «＋ Пополнить»</p>'}
+  <div class="btns" style="margin-top:14px"><button class="b2" id="sed">Изменить цель</button><button class="b2" id="scl">Закрыть</button></div>`;sheet.classList.add('on');
+  card.querySelector('#sin').onclick=()=>svMove(p,1);card.querySelector('#sout').onclick=()=>svMove(p,-1);
+  card.querySelector('#scl').onclick=close;card.querySelector('#sed').onclick=()=>svGoal(p);
+  card.querySelectorAll('[data-hse]').forEach(b=>b.onclick=()=>{const o=S.ops[b.dataset.hse];if(o)svMove(p,o.type==='in'?-1:1,o)});
+  card.querySelectorAll('[data-hsd]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Удалить?';return}const o=S.ops[b.dataset.hsd];if(!o)return;remove('ops',o.id);svOpen(p);undoBar('Запись удалена',()=>save('ops',o))});}
+function svGoal(p){card.innerHTML=`<h2>Изменить цель</h2>
+  <label class="f" for="pgn">На что копим</label><input class="in" id="pgn" maxlength="80" value="${esc(p.name)}">
+  <label class="f" for="fsum">Сколько нужно</label><div class="pair"><input class="in amt" id="fsum" inputmode="decimal" value="${esc(String(p.sum||''))}">${curSel(p.cur)}</div>
+  <label class="f" for="fdue">К какой дате</label><input class="in" id="fdue" type="date" value="${esc(p.due||'')}">
+  <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="fmon" ${p.monthly?'checked':''}> Каждый месяц (например кредит)</label>
+  <div class="btns"><button class="b1" id="ok">Сохранить</button><button class="b2" id="cn">Отмена</button></div>
+  <button type="button" id="del" style="margin-top:12px;border:0;background:none;color:#c0392b;font-weight:600">Удалить цель</button><p class="note" id="err"></p>`;sheet.classList.add('on');
+  card.querySelector('#cn').onclick=()=>svOpen(p);
+  card.querySelector('#ok').onclick=()=>{const name=card.querySelector('#pgn').value.trim(),sum=num(card.querySelector('#fsum').value)||0;if(!name){card.querySelector('#err').textContent='Напиши название';return}
+    save('plans',{...p,name,sum,cur:card.querySelector('#fcur').value,due:card.querySelector('#fdue').value||'',monthly:card.querySelector('#fmon').checked});close();};
+  const d=card.querySelector('#del');d.onclick=()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='Точно удалить цель? Записи останутся в истории';return}remove('plans',p.id);close();};}
+$('#main').addEventListener('click',e=>{const b=e.target.closest('[data-svin],[data-svout],[data-svo],[data-svcar],[data-svrate]');if(!b)return;if(b.dataset.svrate){const v=parseFloat(String(prompt('Сколько сом за 1 $?',ls.get('mf-rate',87.5))||'').replace(',','.'));if(v>0){ls.set('mf-rate',v);render()}return}if(!store){status('Ещё подключаюсь…');return}
+  const p=S.plans[b.dataset.svin||b.dataset.svout||b.dataset.svo];if(!p)return;
+  if(b.dataset.svin)svMove(p,1);else if(b.dataset.svout)svMove(p,-1);else svOpen(p);});
+$('#main').addEventListener('click',e=>{const b=e.target.closest('[data-pig],[data-pignew],[data-cal]');if(!b)return;
+  if(b.dataset.pignew){if(!store){status('Ещё подключаюсь…');return}pigNew();}
+  else if(b.dataset.pig){if(!store){status('Ещё подключаюсь…');return}const p=S.plans[b.dataset.pig];if(p)pigPut(p);}
+  else if(b.dataset.cal!==undefined){selDay=b.dataset.cal===selDay?'':b.dataset.cal;render();scrollTo({top:0,behavior:'smooth'})}});
+$('#fab').onclick=()=>{if(!store){status('Ещё подключаюсь, подожди пару секунд…');return}tab==='plans'?planForm():opForm()};
+document.addEventListener('click',e=>{const t2=e.target.closest('[data-t2]');if(t2){tab=t2.dataset.t2;ls.set('mf-tab',tab);render();scrollTo(0,0);return}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;if(!store){status('Ещё подключаюсь, подожди пару секунд…');return}opForm(null,b.dataset.add,b.dataset.date);setTimeout(()=>{const f=card.querySelector('#fsum');if(f)f.focus()},80)});
+
+render();
+
+/* ---------- офлайн ---------- */
+useLocal('Работает без интернета · записи хранятся в телефоне');hredo();
+window.FD={get S(){return S},sheet,card,close,status,
+  setRemote(r,email){remote=r;acct=email;if(r){const p=ls.get('mf-pend',[]);ls.set('mf-pend',[]);p.forEach(x=>x.op==='set'?S[x.c][x.k]&&r.set(x.c,x.k,S[x.c][x.k]):r.del(x.c,x.k))}render()},
+  apply(c,m){S[c]=m;ls.set('mf-data',S);if(sheet.classList.contains('on'))head();else render()},
+  reset(){S={ops:{},plans:{}};ls.set('mf-data',S);ls.set('mf-pend',[]);render()}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+<script type="module">
+const CFG=window.FB_CFG;
+const FD=window.FD,$=s=>document.querySelector(s);
+const BASE='https://www.gstatic.com/firebasejs/11.0.2/';
+const ERR={'auth/invalid-credential':'Неверная почта или пароль','auth/wrong-password':'Неверный пароль','auth/user-not-found':'Такого аккаунта нет — нажми «Создать аккаунт»','auth/email-already-in-use':'Аккаунт с этой почтой уже есть — нажми «Войти»','auth/weak-password':'Пароль минимум 6 символов','auth/invalid-email':'Проверь почту','auth/network-request-failed':'Нет интернета — войти можно, когда связь появится','auth/too-many-requests':'Слишком много попыток, подожди пару минут'};
+if(CFG){try{
+  const [{initializeApp},A,F]=await Promise.all([import(BASE+'firebase-app.js'),import(BASE+'firebase-auth.js'),import(BASE+'firebase-firestore.js')]);
+  const app=initializeApp(CFG),auth=A.getAuth(app);
+  const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+  let unsub=[];
+  const login=()=>{const {card,sheet,close}=FD;
+    card.innerHTML=`<h2>Синхронизация</h2><p class="note" style="margin-top:0">Один аккаунт на телефоне и компьютере — записи будут одинаковые. Входить нужно один раз на каждом устройстве.</p>
+    <label class="f" for="le">Почта</label><input class="in" id="le" type="email" autocomplete="username" value="${localStorage.getItem('mf-email')||''}">
+    <label class="f" for="lp">Пароль (минимум 6 символов)</label><input class="in" id="lp" type="password" autocomplete="current-password">
+    <div class="btns"><button class="b1" id="li">Войти</button><button class="b2" id="lc">Создать аккаунт</button></div>
+    <div class="btns"><button class="b2" id="lr">Забыла пароль</button><button class="b2" id="lx">Не сейчас</button></div><p class="note" id="lm"></p>`;
+    sheet.classList.add('on');
+    const m=t=>card.querySelector('#lm').textContent=t,e=()=>card.querySelector('#le').value.trim(),p=()=>card.querySelector('#lp').value;
+    const go=f=>{m('Подожди…');localStorage.setItem('mf-email',e());f(auth,e(),p()).then(close,x=>m(ERR[x.code]||x.message))};
+    card.querySelector('#li').onclick=()=>go(A.signInWithEmailAndPassword);
+    card.querySelector('#lc').onclick=()=>go(A.createUserWithEmailAndPassword);
+    card.querySelector('#lr').onclick=()=>{if(!e())return m('Сначала впиши почту');A.sendPasswordResetEmail(auth,e()).then(()=>m('Письмо для нового пароля отправлено на почту'),x=>m(ERR[x.code]||x.message))};
+    card.querySelector('#lx').onclick=close;};
+  const delAcc=()=>{const {card,sheet,close}=FD;const u=auth.currentUser;if(!u)return;
+    card.innerHTML=`<h2>Удалить аккаунт</h2><p class="note" style="margin-top:0">Удалятся аккаунт <b>${u.email}</b> и все записи в облаке: доходы, расходы, планы, копилки. Вернуть их будет нельзя.</p>
+    <label class="f" for="dp">Пароль для подтверждения</label><input class="in" id="dp" type="password" autocomplete="current-password">
+    <div class="btns"><button class="b1" id="dy" style="background:#c0392b">Удалить навсегда</button><button class="b2" id="dn">Отмена</button></div><p class="note" id="dm"></p>`;
+    sheet.classList.add('on');const m=t=>card.querySelector('#dm').textContent=t;card.querySelector('#dn').onclick=close;
+    card.querySelector('#dy').onclick=async()=>{m('Удаляю…');try{
+      await A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,card.querySelector('#dp').value));
+      unsub.forEach(f=>f());unsub=[];
+      for(const c of ['ops','plans']){const sn=await F.getDocs(F.collection(db,'users',u.uid,c));await Promise.all(sn.docs.map(d=>F.deleteDoc(d.ref)))}
+      await A.deleteUser(u);Object.keys(localStorage).filter(k=>k.startsWith('mf-')).forEach(k=>localStorage.removeItem(k));FD.reset();close();FD.status('Аккаунт и данные удалены');
+    }catch(x){m(ERR[x.code]||x.message)}};};
+  FD.onAcc=a=>a==='in'?login():a==='del'?delAcc():A.signOut(auth).then(()=>FD.reset());
+  $('#login').onclick=login;
+  A.onAuthStateChanged(auth,u=>{
+    unsub.forEach(f=>f());unsub=[];
+    if(!u){FD.setRemote(null,null);$('#login').hidden=false;FD.status('Записи пока только на этом устройстве');return}
+    $('#login').hidden=true;
+    const base=c=>F.collection(db,'users',u.uid,c);
+    const r={set:(c,k,o)=>F.setDoc(F.doc(base(c),k),o).catch(x=>FD.status('Не сохранилось: '+x.message)),del:(c,k)=>F.deleteDoc(F.doc(base(c),k)).catch(()=>{})};
+    const mk='mf-mig-'+u.uid;
+    if(!localStorage.getItem(mk)){const S=FD.S;['ops','plans'].forEach(c=>Object.values(S[c]).forEach(o=>r.set(c,o.id,o)));localStorage.setItem(mk,'1');localStorage.setItem('mf-pend','[]')}
+    FD.setRemote(r,u.email);
+    ['ops','plans'].forEach(c=>unsub.push(F.onSnapshot(base(c),{includeMetadataChanges:true},sn=>{
+      const m={};sn.docs.forEach(d=>m[d.id]={...d.data(),id:d.id});FD.apply(c,m);
+      FD.status(sn.metadata.fromCache?'Нет интернета · всё сохраняется и отправится позже':sn.metadata.hasPendingWrites?'Отправляю…':'Синхронизировано · телефон и компьютер одинаковые');
+    },x=>FD.status('Ошибка связи: '+x.message))));
+  });
+}catch(e){FD.status('Нет интернета · записи сохраняются в телефоне, синхронизация позже')}}
+</script>
+</body>
+</html>
