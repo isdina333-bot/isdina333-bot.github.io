@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.isdina333_bot.moifinansy",
+        "sha256_cert_fingerprints": ["8A:11:2B:21:03:1F:96:EE:48:68:CC:F2:04:05:25:EE:7E:9F:6F:3C:9D:2A:52:D1:4F:24:35:E1:57:70:B0:50"]
+      }
+    }]
